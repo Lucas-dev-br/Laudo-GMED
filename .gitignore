@@ -1,0 +1,40 @@
+# Logs e caches
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+
+# Arquivos sensíveis e locais
+.env
+.env.backup
+.env.production
+.env.local
+.env.test
+.env.development
+
+# IDEs e ferramentas locais
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+/.fleet
+
+# Node, Composer e arquivos compilados
+/node_modules
+/vendor
+/public/hot
+/public/storage
+/public/build
+/storage/*.key
+/storage/pail
+
+# Laravel
+Homestead.json
+Homestead.yaml
+.phpactor.json
+
+# Nova/Jetstream/etc
+/.nova
+/.zed
+
+# Arquivo criptografado (incluir no Git **se for usar em produção**)
+# .env.encrypted
