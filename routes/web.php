@@ -13,7 +13,10 @@ Route::middleware('web')->group(function () {
     Route::post('/users', [UserController::class, 'store']);
     Route::put('/users/{id}', [UserController::class, 'update']);
 
-    Route::get('/login', [LoginController::class, 'index'])->name('login');
+    Route::get('/login', function () {
+        return Inertia::render('SignIn');
+    });
+
     Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
     Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
