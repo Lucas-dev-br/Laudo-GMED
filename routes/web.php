@@ -3,6 +3,7 @@
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FileDownloadController;
 use App\Http\Controllers\SupportController;
@@ -42,9 +43,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'company.access'])->prefix('company/{company:slug}')->group(function () {
-    Route::get('/dashboard', fn(Company $company) => Inertia::render('Company/Dashboard', [
-        'company' => $company,
-    ]))->name('company.dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'companyDashboard'])->name('company.dashboard');
 
     Route::get('/status', function (Company $company) {
         $companyFolder = 'files/' . $company->slug;
