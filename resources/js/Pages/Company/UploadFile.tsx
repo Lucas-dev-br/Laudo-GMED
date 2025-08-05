@@ -36,7 +36,6 @@ export default function Index() {
             </div>
 
             <PostForm companyId={props.company.id} userId={props.auth_user.id} />
-            <FileSends returnFiles={props.returnFiles} />
            
         </MainLayout >
     );

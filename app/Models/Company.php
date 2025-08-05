@@ -20,4 +20,10 @@ class Company extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    // App\Models\Company.php
+    public function getRouteKeyName()
+    {
+        return 'slug'; // deve ser 'slug' se sua URL usa isso
+    }
 }
