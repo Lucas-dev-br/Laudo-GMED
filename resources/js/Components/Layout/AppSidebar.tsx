@@ -1,7 +1,7 @@
 
 import React, { useEffect, useRef, useCallback, useState } from "react";
 import { useSidebar } from "../../context/SidebarContext";
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 
 type NavItem = {
   name: string;
@@ -10,37 +10,62 @@ type NavItem = {
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-const navItems: NavItem[] = [
-  {
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-      </svg>
-    ),
-    name: "Enviar Arquivo",
-    path: "/upload",
-  },
-  {
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-      </svg>
-    ),
-    name: "Status de Exames",
-    path: "/status",
-  },
-  {
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-    name: "Exames Laudados",
-    path: "/reported",
-  },
-];
-
 const AppSidebar: React.FC = () => {
+  const { company } = usePage().props;
+
+  const { props } = usePage<{
+    posts: any[];
+    auth_user: { id: number };
+    company: { id: number; name: string };
+    flash: {
+      success?: string;
+      error?: string;
+      uploaded_file_path?: string;
+    };
+  }>();
+
+  const navItems: NavItem[] = [
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      name: "Dashboard",
+      path: `/company/${company.slug}/dashboard`,
+    },
+
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+        </svg>
+      ),
+      name: "Enviar Arquivo",
+      path: `/company/${company.slug}/upload`, // 👈 CORRETO
+    },
+
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+      ),
+      name: "Status de Exames",
+      path: `/company/${company.slug}/status`,
+    },
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      name: "Exames Laudados",
+      path: `/company/${company.slug}/reported`,
+    },
+  ];
+
+
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const [openSubmenu, setOpenSubmenu] = useState<{
     type: "main";
@@ -109,22 +134,19 @@ const AppSidebar: React.FC = () => {
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}
-              className={`menu-item group ${
-                openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? "menu-item-active"
-                  : "menu-item-inactive"
-              } cursor-pointer ${
-                !isExpanded && !isHovered
+              className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
+                ? "menu-item-active"
+                : "menu-item-inactive"
+                } cursor-pointer ${!isExpanded && !isHovered
                   ? "lg:justify-center"
                   : "lg:justify-start"
-              }`}
+                }`}
             >
               <span
-                className={`${
-                  openSubmenu?.type === menuType && openSubmenu?.index === index
-                    ? "menu-item-icon-active"
-                    : "menu-item-icon-inactive"
-                }`}
+                className={`${openSubmenu?.type === menuType && openSubmenu?.index === index
+                  ? "menu-item-icon-active"
+                  : "menu-item-icon-inactive"
+                  }`}
               >
                 {nav.icon}
               </span>
@@ -132,11 +154,10 @@ const AppSidebar: React.FC = () => {
                 <span className="menu-item-text">{nav.name}</span>
               )}
               {(isExpanded || isHovered || isMobileOpen) && (
-                <svg className={`ml-auto w-5 h-5 transition-transform duration-200 ${
-                  openSubmenu?.type === menuType && openSubmenu?.index === index
-                    ? "rotate-180 text-blue-600"
-                    : ""
-                }`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={`ml-auto w-5 h-5 transition-transform duration-200 ${openSubmenu?.type === menuType && openSubmenu?.index === index
+                  ? "rotate-180 text-blue-600"
+                  : ""
+                  }`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               )}
@@ -145,16 +166,14 @@ const AppSidebar: React.FC = () => {
             nav.path && (
               <button
                 onClick={() => router.visit(nav?.path || '')}
-                className={`menu-item group ${
-                  isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
-                }`}
+                className={`menu-item group ${isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
+                  }`}
               >
                 <span
-                  className={`${
-                    isActive(nav.path)
-                      ? "menu-item-icon-active"
-                      : "menu-item-icon-inactive"
-                  }`}
+                  className={`${isActive(nav.path)
+                    ? "menu-item-icon-active"
+                    : "menu-item-icon-inactive"
+                    }`}
                 >
                   {nav.icon}
                 </span>
@@ -180,27 +199,25 @@ const AppSidebar: React.FC = () => {
               <ul className="mt-2 space-y-1 ml-9">
                 {nav.subItems.map((subItem) => (
                   <li key={subItem.name}>
-                                     <button
-                   onClick={() => {
-                     if (subItem.path) {
-                       router.visit(subItem.path);
-                     }
-                   }}
-                   className={`menu-dropdown-item ${
-                     isActive(subItem.path || '')
-                       ? "menu-dropdown-item-active"
-                       : "menu-dropdown-item-inactive"
-                   }`}
-                 >
+                    <button
+                      onClick={() => {
+                        if (subItem.path) {
+                          router.visit(subItem.path);
+                        }
+                      }}
+                      className={`menu-dropdown-item ${isActive(subItem.path || '')
+                        ? "menu-dropdown-item-active"
+                        : "menu-dropdown-item-inactive"
+                        }`}
+                    >
                       {subItem.name}
                       <span className="flex items-center gap-1 ml-auto">
                         {subItem.new && (
                           <span
-                            className={`ml-auto ${
-                              isActive(subItem.path)
-                                ? "menu-dropdown-badge-active"
-                                : "menu-dropdown-badge-inactive"
-                            } menu-dropdown-badge`}
+                            className={`ml-auto ${isActive(subItem.path)
+                              ? "menu-dropdown-badge-active"
+                              : "menu-dropdown-badge-inactive"
+                              } menu-dropdown-badge`}
                           >
                             new
                           </span>
@@ -221,11 +238,9 @@ const AppSidebar: React.FC = () => {
     <>
       {/* Desktop Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-full w-72 flex-col overflow-y-hidden bg-white duration-300 ease-linear dark:bg-gray-900 lg:static lg:translate-x-0 ${
-          isMobileOpen ? "translate-x-0" : "-translate-x-full"
-        } ${isExpanded ? "lg:w-72" : "lg:w-20"} ${
-          isHovered && !isExpanded ? "lg:w-72" : ""
-        }`}
+        className={`fixed left-0 top-0 z-50 flex h-full w-72 flex-col overflow-y-hidden bg-white duration-300 ease-linear dark:bg-gray-900 lg:static lg:translate-x-0 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"
+          } ${isExpanded ? "lg:w-72" : "lg:w-20"} ${isHovered && !isExpanded ? "lg:w-72" : ""
+          }`}
         onMouseEnter={() => !isExpanded && setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -242,8 +257,10 @@ const AppSidebar: React.FC = () => {
                   />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-lg font-bold text-gray-900 dark:text-white">Laudos</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Sistema</span>
+                  <span className="text-lg font-bold text-gray-900 dark:text-white">Contec Brasil</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                    <strong>Empresa:</strong> {props.company?.name}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -262,9 +279,8 @@ const AppSidebar: React.FC = () => {
         <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
           <nav className="mt-5 py-4 px-4 lg:mt-9 lg:px-6">
             <div>
-              <h3 className={`mb-4 text-xs uppercase font-semibold text-gray-400 ${
-                !isExpanded && !isHovered ? "lg:text-center" : "lg:text-left"
-              }`}>
+              <h3 className={`mb-4 text-xs uppercase font-semibold text-gray-400 ${!isExpanded && !isHovered ? "lg:text-center" : "lg:text-left"
+                }`}>
                 {isExpanded || isHovered || isMobileOpen ? "Menu" : "..."}
               </h3>
               {renderMenuItems(navItems, "main")}
@@ -303,4 +319,4 @@ const AppSidebar: React.FC = () => {
   );
 };
 
-export default AppSidebar; 
+export default AppSidebar;
