@@ -36,9 +36,19 @@ class LoginController extends Controller
                 return back()->withErrors(['email' => 'Usuário não está associado a nenhuma empresa válida.']);
             }
 
-            // Redireciona via Inertia
-            return redirect()->intended(route('company.dashboard', ['company' => $user->company->slug]));
+            // Redirecionamento com base no papel do usuário
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            if ($user->role === 'doctor') {
+                return redirect()->route('doctor.dashboard');
+            }
+
+            // Fallback para company dashboard
+            return redirect()->route('company.dashboard', ['company' => $user->company->slug]);
         }
+
 
         return back()->withErrors([
             'email' => 'As credenciais fornecidas não correspondem aos nossos registros.',

@@ -26,5 +26,20 @@ class AppServiceProvider extends ServiceProvider
         Inertia::share('company', function () {
             return request()->route('company') ?? null;
         });
+
+        Inertia::share([
+            'auth' => function () {
+                $user = auth()->user();
+                return $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'company' => $user->company ? [
+                        'id' => $user->company->id,
+                        'slug' => $user->company->slug,
+                        'name' => $user->company->name,
+                    ] : null,
+                ] : null;
+            },
+        ]);
     }
 }
