@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useCallback, useState } from "react";
 import { useSidebar } from "../../context/SidebarContext";
 import { router, usePage } from '@inertiajs/react';
@@ -11,20 +10,34 @@ type NavItem = {
 };
 
 const AppSidebar: React.FC = () => {
-  const { company } = usePage().props;
+  const { company, auth } = usePage().props;
+  const userRole = auth?.user?.role || '';
+  const companySlug = company?.slug ?? '';
 
-  const { props } = usePage<{
-    posts: any[];
-    auth_user: { id: number };
-    company: { id: number; name: string };
-    flash: {
-      success?: string;
-      error?: string;
-      uploaded_file_path?: string;
-    };
-  }>();
+  // Menus separados por papel do usuário
 
-  const navItems: NavItem[] = [
+  const doctorAdminNavItems: NavItem[] = [
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+        </svg>
+      ),
+      name: "Status de Exames",
+      path: `/doctor/exams/status`,
+    },
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+        </svg>
+      ),
+      name: "Exames Laudados",
+      path: `/doctor/exams/laudados`,
+    },
+  ];
+
+  const companyNavItems: NavItem[] = [
     {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -32,9 +45,8 @@ const AppSidebar: React.FC = () => {
         </svg>
       ),
       name: "Dashboard",
-      path: `/company/${company.slug}/dashboard`,
+      path: `/company/${companySlug}/dashboard`,
     },
-
     {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -42,9 +54,8 @@ const AppSidebar: React.FC = () => {
         </svg>
       ),
       name: "Enviar Arquivo",
-      path: `/company/${company.slug}/upload`, // 👈 CORRETO
+      path: `/company/${companySlug}/upload`,
     },
-
     {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,7 +63,7 @@ const AppSidebar: React.FC = () => {
         </svg>
       ),
       name: "Status de Exames",
-      path: `/company/${company.slug}/status`,
+      path: `/company/${companySlug}/status`,
     },
     {
       icon: (
@@ -61,10 +72,20 @@ const AppSidebar: React.FC = () => {
         </svg>
       ),
       name: "Exames Laudados",
-      path: `/company/${company.slug}/reported`,
+      path: `/company/${companySlug}/reported`,
     },
   ];
 
+  // Monta navItems de acordo com o papel do usuário
+  let navItems: NavItem[] = [];
+
+  if (userRole === 'doctor' || userRole === 'admin') {
+    navItems = [...doctorAdminNavItems];
+  } else if (userRole === 'company') {
+    navItems = [...companyNavItems];
+  }
+
+  // CONTROLE SIDEBAR E SUBMENU
 
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const [openSubmenu, setOpenSubmenu] = useState<{
@@ -92,7 +113,7 @@ const AppSidebar: React.FC = () => {
   };
 
   useEffect(() => {
-    // Check if the current path matches any submenu item
+    // Ajusta submenu aberto conforme rota atual
     let submenuMatched = false;
     navItems.forEach((nav, index) => {
       if (nav.subItems) {
@@ -108,14 +129,12 @@ const AppSidebar: React.FC = () => {
       }
     });
 
-    // If no submenu item matches, close the open submenu
     if (!submenuMatched) {
       setOpenSubmenu(null);
     }
-  }, [isActive]);
+  }, [isActive, navItems]);
 
   useEffect(() => {
-    // Set the height of the submenu items when the submenu is opened
     if (openSubmenu !== null) {
       const key = `${openSubmenu.type}-${openSubmenu.index}`;
       if (subMenuRefs.current[key]) {
@@ -259,7 +278,7 @@ const AppSidebar: React.FC = () => {
                 <div className="flex flex-col">
                   <span className="text-lg font-bold text-gray-900 dark:text-white">Contec Brasil</span>
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    <strong>Empresa:</strong> {props.company?.name}
+                    <strong>Empresa:</strong> {company?.name}
                   </span>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface DashboardHeaderProps {
-    companyName: string;
+    companyName?: string;
 }
 
 export default function DashboardHeader({ companyName }: DashboardHeaderProps) {

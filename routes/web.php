@@ -33,14 +33,16 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/dashboard', function () {
-        return Inertia::render('Admin/Dashboard');
-    })->name('admin.dashboard');
 
-    Route::get('/doctor/home', function () {
-        return Inertia::render('Doctor/Home');
-    })->name('doctor.home');
+    Route::get('/admin/dashboard', fn() => Inertia::render('Admin/Dashboard'))->name('admin.dashboard');
+    Route::get('/doctor/dashboard', fn() => Inertia::render('Doctor/Dashboard'))->name('doctor.dashboard');
+
+    Route::get('/doctor/exams', function () {
+        return Inertia::render('Doctor/Exams');
+    })->name('doctor.exams');
+
 });
+
 
 Route::middleware(['auth', 'company.access'])->prefix('company/{company:slug}')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'companyDashboard'])->name('company.dashboard');

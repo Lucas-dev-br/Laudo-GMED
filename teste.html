@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botão que Pisca</title>
+    <style>
+        #botao-pisca {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            color: white;
+            transition: background-color 0.5s ease-in-out;
+        }
+
+        /* Animação para alternar as cores */
+        @keyframes pisca {
+            0% {
+                background-color: #00A49C;
+            }
+
+            50% {
+                background-color: #18232F;
+            }
+
+            100% {
+                background-color: #00A49C;
+            }
+        }
+
+        .pisca-animacao {
+            animation: pisca 2s infinite;
+            /* 2s para o ciclo de animação, 'infinite' para que continue para sempre */
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="botao-pisca">
+        Clique em Mim!
+    </button>
+
+    <script>
+        // Espera o documento ser totalmente carregado
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const botao = document.getElementById('botao-pisca');
+
+            // Função para iniciar a animação de piscar
+            function iniciarPiscar() {
+                botao.classList.add('pisca-animacao');
+            }
+
+            // Inicia a animação assim que a página é carregada
+            iniciarPiscar();
+        });
+    </script>
+
+</body>
+
+</html>
